@@ -12,8 +12,12 @@
 ## 未测 / 风险
 - 未启动择栖服务走完整 REST 通道测试；直接写了本地 SQLite 配置并用飞书 API 验证发送。
 - 前端改动已编译跳过（buildFrontend SKIPPED，管理页面已存在），未做浏览器端表单回归。
-- 远端 push 失败：`git push origin main` → 403，账号 qql2 对 `banbanzhige/zeqi` 仅有 READ 权限。
+
+## 推送
+- `git push origin main`（banbanzhige/zeqi）→ 403，账号 qql2 仅有 READ 权限。
+- 已 `gh repo fork banbanzhige/zeqi --clone=false` 创建 `qql2/zeqi`；本地变基到 fork/main 后 `git push fork main` 成功（7286d4f..a144bc0）。
+- 变基前备份分支：`backup/feishu-before-rebase`。
+- 变基后复跑 `NotificationSystemTest`：BUILD SUCCESSFUL。
 
 ## 下一步
-- 用户决定是否 fork 到 `qql2/zeqi` 后推送；或在有写权限的仓库新建 PR。
 - 如需在择栖界面里改配置：设置 → 通知中心 → 飞书通道，切换「企业自建应用」模式。

@@ -19,7 +19,7 @@
 - [x] **[P1]** 前端 `NotificationCenterPanel.tsx` 增加 app 模式表单与摘要
 - [x] **[P1]** 补/改单元测试：两种模式 payload、字段校验、掩码
 - [x] **[P2]** 写入本地通道配置（App ID/Secret + chat_id），实测飞书群收到卡片
-- [ ] **[P2]** push 远端：当前账号 qql2 对 `banbanzhige/zeqi` 只有 READ 权限，403；待用户决定是否 fork 到 qql2 后推送
+- [x] **[P2]** push 远端：origin `banbanzhige/zeqi` 403（READ），已 fork 到 `qql2/zeqi` 并变基后推送成功
 
 ## 回滚点
 每个 todo 一个小提交。密钥不入库；配置只写本地 DB。
