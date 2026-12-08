@@ -7,6 +7,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zeqi.application.notification.channel.BarkChannelSender;
 import com.zeqi.application.notification.channel.EmailSmtpChannelSender;
+import com.zeqi.application.notification.channel.FeishuChannelSender;
 import com.zeqi.application.notification.channel.NotificationChannelSender;
 import com.zeqi.application.notification.dto.NotificationModels;
 import com.zeqi.application.notification.dto.NotificationModels.*;
@@ -700,8 +701,9 @@ public class NotificationDispatchService {
                     || replacedSecretUrl(saved, merged, "pushUrl")
                     || (!str(saved, "pushUrl").isEmpty() && isOmittedSecret(str(merged, "pushUrl"))
                             && !isOmittedSecret(str(merged, "deviceKey")));
-            case NotificationModels.TYPE_WEBHOOK, NotificationModels.TYPE_DINGTALK, NotificationModels.TYPE_FEISHU ->
+            case NotificationModels.TYPE_WEBHOOK, NotificationModels.TYPE_DINGTALK ->
                     replacedSecretUrl(saved, merged, "webhookUrl");
+            case NotificationModels.TYPE_FEISHU -> feishuDestinationChanged(saved, merged);
             default -> false;
         };
         for (String sf : secretFields) {
@@ -716,6 +718,19 @@ public class NotificationDispatchService {
             }
         }
         return merged;
+    }
+
+    /** 飞书连接目标变更：webhook 模式看 URL，app 模式看 App ID / 接收对象 / 模式本身。 */
+    private static boolean feishuDestinationChanged(Map<String, Object> saved, Map<String, Object> merged) {
+        String savedMode = FeishuChannelSender.normalizeMode(str(saved, "mode"));
+        String mergedMode = FeishuChannelSender.normalizeMode(str(merged, "mode"));
+        if (!savedMode.equals(mergedMode)) return true;
+        if (FeishuChannelSender.MODE_APP.equals(mergedMode)) {
+            return !str(saved, "appId").equals(str(merged, "appId"))
+                    || !str(saved, "receiveIdType").equalsIgnoreCase(str(merged, "receiveIdType"))
+                    || !str(saved, "receiveId").equals(str(merged, "receiveId"));
+        }
+        return replacedSecretUrl(saved, merged, "webhookUrl");
     }
 
     private static boolean matchesSavedConfig(

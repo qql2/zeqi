@@ -140,6 +140,26 @@ class NotificationSystemTest {
         assertEquals(String.valueOf(tsSec), feishu.path("timestamp").asText());
         assertEquals(FeishuChannelSender.computeSign(tsSec, "sec-demo"), feishu.path("sign").asText());
 
+        // 2b. Feishu enterprise app mode: card content + config validation
+        FeishuChannelSender feishuAppSender = new FeishuChannelSender();
+        Map<String, Object> appConfig = Map.of(
+                "mode", "app",
+                "appId", "cli_demo",
+                "appSecret", "secret-demo",
+                "receiveIdType", "open_id",
+                "receiveId", "ou_demo");
+        assertNull(feishuAppSender.validateConfig(appConfig));
+        assertTrue(FeishuChannelSender.normalizeMode("APP").equals(FeishuChannelSender.MODE_APP));
+        assertTrue(feishuAppSender.secretFieldNames().contains("appSecret"));
+        assertNotNull(feishuAppSender.validateConfig(Map.of("mode", "app", "appId", "cli_demo")));
+        assertNotNull(feishuAppSender.validateConfig(Map.of(
+                "mode", "app", "appId", "cli_demo", "appSecret", "s",
+                "receiveIdType", "unknown", "receiveId", "ou_demo")));
+        JsonNode appCard = MAPPER.readTree(FeishuChannelSender.buildAppContent(msg, false));
+        assertEquals("命中 S 级好岗：高级产品经理（25-35K）", appCard.path("header").path("title").path("content").asText());
+        assertTrue(appCard.path("elements").get(0).path("content").asText().contains("25-35K"));
+        assertTrue(appCard.path("msg_type").isMissingNode());
+
         // 3. DingTalk + keyword + sign query
         String signedUrl = DingTalkChannelSender.appendSignIfNeeded("https://oapi.dingtalk.com/robot/send?access_token=abc", "SEC123", 1700000000000L);
         assertTrue(signedUrl.contains("&timestamp=1700000000000&sign="));
