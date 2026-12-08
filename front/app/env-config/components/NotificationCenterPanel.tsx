@@ -320,8 +320,13 @@ function channelConfigSummary(ch: NotificationChannel): string {
       return `Token ${c.tokenMask || '已配置'}${c.topic ? ` · ${c.topic}` : ''}`
     case 'SERVERCHAN':
       return `SendKey ${c.sendKeyMask || '已配置'}`
-    case 'WECOM':
     case 'FEISHU':
+      if (c.mode === 'app') {
+        const receiveId = String(c.receiveId || '')
+        return `飞书应用 ${c.appId || '未填写'} · ${c.receiveIdType || 'open_id'}:${receiveId.length > 18 ? `${receiveId.slice(0, 12)}…` : receiveId}`
+      }
+      return String(c.webhookUrlMask || 'Webhook 已配置')
+    case 'WECOM':
     case 'DINGTALK':
     case 'WEBHOOK':
       return String(c.webhookUrlMask || 'Webhook 已配置')
@@ -1896,27 +1901,95 @@ export default function NotificationCenterPanel() {
                 {draftType === 'FEISHU' && (
                   <div className="space-y-2.5 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/55 dark:bg-white/[0.02] p-3.5">
                     <div className="space-y-1">
-                      <Label className="text-[11px]">飞书机器人 Webhook URL</Label>
-                      <Input
-                        type="text"
-                        autoComplete="off"
-                        value={draftConfig.webhookUrl || ''}
-                        onChange={(e) => setDraftConfig((prev) => ({ ...prev, webhookUrl: e.target.value }))}
-                        placeholder={secretPlaceholder('webhookUrl', 'https://open.feishu.cn/open-apis/bot/v2/hook/...')}
-                        className="h-8 text-xs secret-mask"
-                      />
+                      <Label className="text-[11px]">接入方式</Label>
+                      <Select
+                        value={draftConfig.mode || 'webhook'}
+                        onChange={(e) => setDraftConfig((prev) => ({ ...prev, mode: e.target.value }))}
+                        className="h-8 text-xs"
+                      >
+                        <option value="webhook">自定义群机器人（Webhook）</option>
+                        <option value="app">企业自建应用（App ID / Secret）</option>
+                      </Select>
                     </div>
-                    <div className="space-y-1">
-                      <Label className="text-[11px]">签名校验密钥 Secret（可选）</Label>
-                      <Input
-                        type="text"
-                        autoComplete="off"
-                        value={draftConfig.secret || ''}
-                        onChange={(e) => setDraftConfig((prev) => ({ ...prev, secret: e.target.value }))}
-                        placeholder={secretPlaceholder('secret', '开启签名校验时填写')}
-                        className="h-8 text-xs secret-mask"
-                      />
-                    </div>
+
+                    {(draftConfig.mode || 'webhook') === 'app' ? (
+                      <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div className="space-y-1">
+                            <Label className="text-[11px]">App ID</Label>
+                            <Input
+                              value={draftConfig.appId || ''}
+                              onChange={(e) => setDraftConfig((prev) => ({ ...prev, appId: e.target.value }))}
+                              placeholder="cli_..."
+                              className="h-8 text-xs"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[11px]">App Secret</Label>
+                            <Input
+                              type="text"
+                              autoComplete="off"
+                              value={draftConfig.appSecret || ''}
+                              onChange={(e) => setDraftConfig((prev) => ({ ...prev, appSecret: e.target.value }))}
+                              placeholder={secretPlaceholder('appSecret', '飞书应用凭证')}
+                              className="h-8 text-xs secret-mask"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <div className="space-y-1">
+                            <Label className="text-[11px]">接收 ID 类型</Label>
+                            <Select
+                              value={draftConfig.receiveIdType || 'open_id'}
+                              onChange={(e) => setDraftConfig((prev) => ({ ...prev, receiveIdType: e.target.value }))}
+                              className="h-8 text-xs"
+                            >
+                              <option value="open_id">open_id</option>
+                              <option value="user_id">user_id</option>
+                              <option value="union_id">union_id</option>
+                              <option value="chat_id">chat_id</option>
+                            </Select>
+                          </div>
+                          <div className="sm:col-span-2 space-y-1">
+                            <Label className="text-[11px]">接收 ID</Label>
+                            <Input
+                              value={draftConfig.receiveId || ''}
+                              onChange={(e) => setDraftConfig((prev) => ({ ...prev, receiveId: e.target.value }))}
+                              placeholder="open_id / chat_id"
+                              className="h-8 text-xs"
+                            />
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground leading-relaxed">
+                          企业应用需具备 im:message:send_as_bot 权限；单聊请填你的 open_id，群聊请填 chat_id。
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="space-y-1">
+                          <Label className="text-[11px]">飞书机器人 Webhook URL</Label>
+                          <Input
+                            type="text"
+                            autoComplete="off"
+                            value={draftConfig.webhookUrl || ''}
+                            onChange={(e) => setDraftConfig((prev) => ({ ...prev, webhookUrl: e.target.value }))}
+                            placeholder={secretPlaceholder('webhookUrl', 'https://open.feishu.cn/open-apis/bot/v2/hook/...')}
+                            className="h-8 text-xs secret-mask"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[11px]">签名校验密钥 Secret（可选）</Label>
+                          <Input
+                            type="text"
+                            autoComplete="off"
+                            value={draftConfig.secret || ''}
+                            onChange={(e) => setDraftConfig((prev) => ({ ...prev, secret: e.target.value }))}
+                            placeholder={secretPlaceholder('secret', '开启签名校验时填写')}
+                            className="h-8 text-xs secret-mask"
+                          />
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
 
