@@ -1,5 +1,6 @@
 package com.zeqi.application.scoring.controller;
 
+import com.zeqi.application.config.LanAccessPolicy;
 import com.zeqi.application.controller.SystemLifecycleController;
 import com.zeqi.application.scoring.dto.M3DecisionModels.*;
 import com.zeqi.application.scoring.dto.ScoringModels;
@@ -78,10 +79,7 @@ public class OfferIntelController {
     void requireLocalOfferRequest(HttpServletRequest request) {
         Object pattern = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
         if (pattern == null || !pattern.toString().startsWith("/api/scoring/offers/")) return;
-        String host = request.getServerName();
-        boolean localHost = "localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)
-                || "::1".equals(host) || "[::1]".equals(host);
-        if (!localHost || !SystemLifecycleController.isLoopbackAddress(request.getRemoteAddr())) {
+        if (!LanAccessPolicy.isLocalOnlyRequestAllowed(request)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "面试与 Offer 工作台仅支持本机访问");
         }
     }

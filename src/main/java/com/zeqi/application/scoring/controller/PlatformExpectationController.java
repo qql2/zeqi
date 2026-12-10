@@ -1,5 +1,6 @@
 package com.zeqi.application.scoring.controller;
 
+import com.zeqi.application.config.LanAccessPolicy;
 import com.zeqi.application.controller.SystemLifecycleController;
 import com.zeqi.application.scoring.dto.PlatformExpectationModels.*;
 import com.zeqi.application.scoring.service.PlatformExpectationService;
@@ -27,10 +28,7 @@ public class PlatformExpectationController {
 
     @ModelAttribute
     void requireLocalPlatformRequest(HttpServletRequest request) {
-        String host = request.getServerName();
-        boolean localHost = "localhost".equalsIgnoreCase(host) || "127.0.0.1".equals(host)
-                || "::1".equals(host) || "[::1]".equals(host);
-        if (!localHost || !SystemLifecycleController.isLoopbackAddress(request.getRemoteAddr())) {
+        if (!LanAccessPolicy.isLocalOnlyRequestAllowed(request)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "平台意向与收藏同步仅支持本机访问");
         }
     }
