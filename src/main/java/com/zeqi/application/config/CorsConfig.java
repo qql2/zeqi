@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -13,6 +14,9 @@ import java.util.List;
  */
 @Configuration
 public class CorsConfig {
+
+    @Value("${zeqi.lan.enabled:false}")
+    private boolean lanEnabled;
 
     public static final List<String> UPDATE_DEV_ORIGINS = List.of(
             "http://localhost:6866", "http://127.0.0.1:6866", "http://[::1]:6866");
@@ -29,9 +33,17 @@ public class CorsConfig {
         source.registerCorsConfiguration("/api/system/update/**", update);
 
         CorsConfiguration local = new CorsConfiguration();
-        local.setAllowedOriginPatterns(List.of(
+        var patterns = new java.util.ArrayList<String>(List.of(
                 "http://localhost:[*]", "http://127.0.0.1:[*]", "http://[::1]:[*]",
                 "https://localhost:[*]", "https://127.0.0.1:[*]", "https://[::1]:[*]"));
+        // 局域网模式按可信网络处理：放行任意 Host/Origin（含通过域名访问的场景）
+        if (lanEnabled) {
+            patterns.add("http://*:[*]");
+            patterns.add("https://*:[*]");
+            patterns.add("http://*");
+            patterns.add("https://*");
+        }
+        local.setAllowedOriginPatterns(patterns);
         local.setAllowedOrigins(List.of("tauri://localhost", "https://tauri.localhost"));
         local.addAllowedHeader("*");
         local.addAllowedMethod("*");
