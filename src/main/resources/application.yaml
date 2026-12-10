@@ -47,11 +47,9 @@ zeqi:
     eager-init: ${ZEQI_BROWSER_EAGER_INIT:false}
   static-server:
     extra-port-enabled: ${ZEQI_EXTRA_FRONTEND_PORT:false}
-  # 局域网访问：默认关闭。开启必须设置 ZEQI_LAN_PASSWORD，否则拒绝启动。
+  # 局域网访问：默认关闭。局域网按可信网络处理，不启用口令认证。
   lan:
     enabled: ${ZEQI_LAN_ENABLED:false}
-    user: ${ZEQI_LAN_USER:zeqi}
-    password: ${ZEQI_LAN_PASSWORD:}
   update:
     enabled: ${ZEQI_UPDATE_ENABLED:true}
     auto-check: ${ZEQI_UPDATE_AUTO_CHECK:true}

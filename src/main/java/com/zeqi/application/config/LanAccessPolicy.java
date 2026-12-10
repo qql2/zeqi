@@ -4,11 +4,11 @@ import com.zeqi.application.controller.SystemLifecycleController;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * 本机限定接口的访问策略（静态开关，由 {@link LanAuthFilter} 启动时注入）。
+ * 本机限定接口的访问策略（静态开关，由 {@link LanModeInitializer} 启动时注入）。
  *
  * <p>默认行为与上游一致：仅回环地址 + 回环 Host 可访问。
- * 当 {@code zeqi.lan.enabled=true} 时，远程请求已由 {@link LanAuthFilter} 完成口令认证，
- * 此处放行；停机、更新等运维接口不经过本策略，始终保持仅本机访问。
+ * 当 {@code zeqi.lan.enabled=true} 时放行局域网请求；局域网按可信网络处理，不做认证。
+ * 停机、更新等运维接口不经过本策略，始终保持仅本机访问。
  *
  * <p>采用静态开关而非构造器注入，避免改变既有 Controller 的构造签名（大量单测直接 new）。
  */
